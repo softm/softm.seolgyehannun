@@ -1,0 +1,24 @@
+name: Hosting verification
+on:
+  push:
+    branches: [verify/hosting-055]
+permissions: {}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Compare public website entries
+        env:
+          HOSTING_CREDENTIAL_CONFIGURED: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SOFTM_SEOLGYEHANNUN != '' || secrets.FIREBASE_SERVICE_ACCOUNT != '' || secrets.FIREBASE_TOKEN != '' }}
+        run: |
+          echo "Firebase hosting credential configured $HOSTING_CREDENTIAL_CONFIGURED"
+          python3 - <<'PY'
+          import urllib.request as u, re, hashlib
+          for link in ['https://seolgyehannun.designboard.net/','https://softm-seolgyehannun.web.app/','https://softm.github.io/softm.seolgyehannun/','http://seolgyehannun.designboard.net/']:
+           try:
+            r=u.urlopen(link,timeout=20)
+            html=r.read()
+            print(link,r.url,r.status,r.headers.get('server'),r.headers.get('last-modified'),r.headers.get('x-served-by'),re.findall(rb'src="([^"]+\.js)"',html),hashlib.sha256(html).hexdigest())
+           except Exception as e: print(link,str(e))
+          PY
+          dig +short seolgyehannun.designboard.net
