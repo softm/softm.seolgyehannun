@@ -1,3 +1,4 @@
+import {showLocationHelp} from "./location-help-0.4.55.mjs";
 import {
   useEffect,
   useMemo,
@@ -630,6 +631,7 @@ function ParcelStep({ caseRecord, patchCase, regionProfiles }: ParcelStepProps) 
 
   function useCurrentLocation() {
     if (!navigator.geolocation) {
+      showLocationHelp({reason:"unsupported"}, {retry:useCurrentLocation});
       setMessage("이 브라우저는 현재 위치를 지원하지 않습니다.");
       return;
     }
@@ -681,6 +683,7 @@ function ParcelStep({ caseRecord, patchCase, regionProfiles }: ParcelStepProps) 
           });
       },
       (error) => {
+        showLocationHelp(error, {retry:useCurrentLocation});
         const messages: Record<number, string> = {
           1: "위치 권한을 허용하면 현재 위치의 주소를 찾을 수 있습니다.",
           2: "현재 위치를 확인할 수 없습니다. GPS와 네트워크를 확인해 주세요.",
