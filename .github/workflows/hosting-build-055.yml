@@ -1,0 +1,35 @@
+name: Verify Firebase hosting release 055
+on:
+  push:
+    branches: [release/hosting-055-2460e4d]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 2460e4d6f5c13fbd6b706e921a4b37af03a1b7ae
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.25.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.13.1
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm verify
+      - name: Verify production web bundle
+        run: |
+          grep -q hannunLocationHelp dist/assets/NewCaseWizard-*.js
+          test -f dist/index.html
+          test -f firebase.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firebase-hosting-2460e4d
+          path: |
+            dist/
+            firebase.json
+          retention-days: 7
